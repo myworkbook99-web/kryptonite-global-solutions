@@ -1,0 +1,80 @@
+function generateAIInsights(data){
+
+    if(!data || data.length===0){
+
+        document.getElementById("insights").innerHTML=
+        `<div class="ai-card info">No Data Available</div>`;
+
+        return;
+    }
+
+    const sales=data.map(x=>Number(x.Sales));
+
+    const total=sales.reduce((a,b)=>a+b,0);
+
+    const average=total/sales.length;
+
+    const highest=data.reduce((a,b)=>a.Sales>b.Sales?a:b);
+
+    const lowest=data.reduce((a,b)=>a.Sales<b.Sales?a:b);
+
+    let html="";
+
+    html+=`
+    <div class="ai-card success">
+        <h4>🏆 Best Month</h4>
+        <p>${highest.Month} ${highest.Year}</p>
+        <strong>${formatCurrency(highest.Sales)}</strong>
+    </div>
+    `;
+
+    html+=`
+    <div class="ai-card danger">
+        <h4>📉 Lowest Month</h4>
+        <p>${lowest.Month} ${lowest.Year}</p>
+        <strong>${formatCurrency(lowest.Sales)}</strong>
+    </div>
+    `;
+
+    html+=`
+    <div class="ai-card info">
+        <h4>📊 Average Sales</h4>
+        <strong>${formatCurrency(average)}</strong>
+    </div>
+    `;
+
+    const sorted=[...data].sort((a,b)=>b.Sales-a.Sales);
+
+    const top3=sorted.slice(0,3);
+
+    html+=`
+    <div class="ai-card primary">
+        <h4>🔥 Top 3 Months</h4>
+        <ol>
+            ${top3.map(x=>`<li>${x.Month} ${x.Year}</li>`).join("")}
+        </ol>
+    </div>
+    `;
+
+    if(data.length>1){
+
+        const growth=((data[data.length-1].Sales-data[0].Sales)/data[0].Sales)*100;
+
+        html+=`
+        <div class="ai-card ${growth>=0?"success":"warning"}">
+            <h4>${growth>=0?"📈 Growth":"⚠ Decline"}</h4>
+            <strong>${growth.toFixed(2)}%</strong>
+        </div>
+        `;
+    }
+
+    html+=`
+    <div class="ai-card recommendation">
+        <h4>💡 Recommendation</h4>
+        <p>Increase inventory before <b>${highest.Month}</b> because it consistently records the strongest sales.</p>
+    </div>
+    `;
+
+    document.getElementById("insights").innerHTML=html;
+
+}

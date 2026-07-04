@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Performance Dashboard</title>
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <!-- SheetJS -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+   
+	 <div class="top-right"><button id="themeToggle">🌙 Dark Mode </button> </div>
+</head>
+
+<body>
+
+<div class="container">
+
+<!---------------- SIDEBAR ---------------->
+
+<aside class="sidebar">
+
+<div class="logo">
+<h2><i class="fa-solid fa-chart-column"></i> SALES<br>INSIGHTS</h2>
+</div>
+
+<ul>
+
+<li class="active"><i class="fa-solid fa-house"></i> Overview</li>
+
+<li><i class="fa-solid fa-chart-line"></i> Monthly Sales</li>
+
+<li><i class="fa-solid fa-arrow-trend-up"></i> Trends</li>
+
+<li><i class="fa-solid fa-chart-pie"></i> Analysis</li>
+
+<li><i class="fa-solid fa-table"></i> Details</li>
+
+<li><i class="fa-solid fa-file"></i> Reports</li>
+
+<li><i class="fa-solid fa-lightbulb"></i> Insights</li>
+
+<li><i class="fa-solid fa-gear"></i> Settings</li>
+
+</ul>
+
+<div class="refresh-box">
+
+<h4>Data Refreshed</h4>
+
+<p id="refreshTime">
+--
+</p>
+
+</div>
+
+</aside>
+
+<!--------------- MAIN CONTENT ------------------>
+
+<main class="main">
+
+<!---------------- HEADER ------------------>
+
+<div class="top">
+
+<div>
+
+<h1>SALES PERFORMANCE DASHBOARD</h1>
+
+<p>Overview of Total Sales Performance</p>
+
+</div>
+
+<div class="filters">
+
+<select id="yearFilter">
+<option value="All">Year</option>
+</select>
+
+<div class="month-filter">
+
+    <button id="monthButton" class="month-btn">
+        Select Months
+        <i class="fa-solid fa-chevron-down"></i>
+    </button>
+
+    <div id="monthDropdown" class="month-dropdown">
+
+    </div>
+
+</div>
+
+<button id="clearFilter">
+Clear Filters
+</button>
+
+</div>
+
+</div>
+
+<!---------------- KPI CARDS ---------------->
+
+<div class="cards">
+
+    <!-- Total Sales -->
+    <div class="card blue">
+
+        <div class="card-header">
+
+            <div class="icon">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+
+            <div class="trend up" id="totalTrend">
+                Total
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <h4>Total Sales</h4>
+
+            <h2 id="totalSales">₹0</h2>
+
+            <p>Total Sales Amount</p>
+
+        </div>
+
+    </div>
+
+    <!-- Average Sales -->
+    <div class="card green">
+
+        <div class="card-header">
+
+            <div class="icon">
+                <i class="fa-solid fa-chart-column"></i>
+            </div>
+
+            <div class="trend up" id="averageTrend">
+                ▲ Avg
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <h4>Average Monthly Sales</h4>
+
+            <h2 id="averageSales">₹0</h2>
+
+            <p>Monthly Average</p>
+
+        </div>
+
+    </div>
+
+    <!-- Highest Sales -->
+    <div class="card orange">
+
+        <div class="card-header">
+
+            <div class="icon">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+
+            <div class="trend up" id="highestTrend">
+                ▲ Best
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <h4>Highest Sales</h4>
+
+            <h2 id="highestSales">₹0</h2>
+
+            <p id="highestMonth">---</p>
+
+        </div>
+
+    </div>
+
+    <!-- Lowest Sales -->
+    <div class="card red">
+
+        <div class="card-header">
+
+            <div class="icon">
+                <i class="fa-solid fa-arrow-trend-down"></i>
+            </div>
+
+            <div class="trend down" id="lowestTrend">
+                ▼ Low
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <h4>Lowest Sales</h4>
+
+            <h2 id="lowestSales">₹0</h2>
+
+            <p id="lowestMonth">---</p>
+
+        </div>
+
+    </div>
+
+    <!-- Months Covered -->
+    <div class="card purple">
+
+        <div class="card-header">
+
+            <div class="icon">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+
+            <div class="trend up" id="monthTrend">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <h4>Months Covered</h4>
+
+            <h2 id="monthCount">0</h2>
+
+            <p>Total Months</p>
+
+        </div>
+
+    </div>
+
+</div>
+<!---------------- CHARTS ---------------->
+
+<div class="chart-row">
+
+<div class="chart-card">
+
+<h3>Monthly Sales Trend</h3>
+
+<div id="lineChart"></div>
+
+</div>
+
+<div class="chart-card">
+
+<h3>Sales by Month</h3>
+
+<div id="barChart"></div>
+
+</div>
+
+</div>
+
+<!---------------- BOTTOM ---------------->
+
+<div class="bottom">
+
+<div class="pie-card">
+
+<h3>Sales Contribution</h3>
+
+<div id="pieChart"></div>
+
+</div>
+
+<div class="table-card">
+
+<h3>Monthly Sales Details</h3>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Month</th>
+
+<th>Year</th>
+
+<th>Sales</th>
+
+</tr>
+
+</thead>
+
+<tbody id="salesTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+<div class="insight-card">
+
+<h3>Key Insights</h3>
+
+<div id="insights">
+
+<p>No Data</p>
+
+</div>
+
+</div>
+
+</div>
+
+<!---------------- Upload Excel ---------------->
+
+<div class="upload">
+
+<input
+type="file"
+id="excelFile"
+accept=".xlsx,.xls">
+
+</div>
+
+</main>
+
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/excel.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/insights.js"></script>
+<script src="js/animation.js"></script>
+<script src="js/aiInsights.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
